@@ -8,6 +8,8 @@ on:
 jobs:
   build-apk:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write
 
     steps:
       - name: Checkout repository
@@ -51,3 +53,14 @@ jobs:
           name: quick-notes-apk
           path: build/app/outputs/flutter-apk/app-release.apk
           if-no-files-found: error
+
+      - name: Publish APK to GitHub Releases (latest)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cp build/app/outputs/flutter-apk/app-release.apk quick-notes-arm64-v8a.apk
+          if gh release view latest >/dev/null 2>&1; then
+            gh release upload latest quick-notes-arm64-v8a.apk --clobber
+          else
+            gh release create latest quick-notes-arm64-v8a.apk --title "Quick Notes (Latest arm64-v8a)" --notes "Latest automatic arm64-v8a build from main."
+          fi
